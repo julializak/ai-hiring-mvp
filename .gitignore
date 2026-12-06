@@ -1,0 +1,15 @@
+# virtual environment
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Django local database
+db.sqlite3
+
+# secrets (an API key would go here later)
+.env
+
+# Mac
+.DS_Store
