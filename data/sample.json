@@ -1,0 +1,140 @@
+{
+  "posting": {
+    "title": "Data Analyst I (Entry Level)",
+    "status": "Open",
+    "details": "Lakeshore Industrial Systems · Midwest, hybrid · Full-time, summer 2027"
+  },
+  "status_names": {
+    "backed": "Backed by evidence",
+    "claimed": "Claimed but not shown",
+    "missing": "Missing"
+  },
+  "sections": [
+    [
+      "Minimum requirements",
+      [
+        ["degree", "Degree in CS, Data Science, or related"],
+        ["sql", "SQL and Python"],
+        ["bi", "A BI tool (Power BI or Tableau)"],
+        ["comm", "Written and verbal communication"],
+        ["team", "Cross-functional teamwork"]
+      ]
+    ],
+    [
+      "Nice to have",
+      [
+        ["intern", "Retail, manufacturing, or supply chain internship"],
+        ["excel", "Excel (pivot tables, lookups)"],
+        ["cloud", "Azure or AWS"]
+      ]
+    ],
+    [
+      "Stand-outs",
+      [["used", "Work someone else actually used"], ["nums", "Specific numbers you could check"]]
+    ]
+  ],
+  "applicants": {
+    "A": {
+      "name": "Applicant A",
+      "applied": "Applied Nov 3",
+      "resume": {
+        "edu": "B.S. Data Science, Midwest State University (fictional) · Expected May 2027 · GPA 3.5",
+        "sum": "",
+        "jobs": [
+          [
+            "j1",
+            "Data Intern, Hartwell Foods (regional grocery chain, fictional) · Summer 2026",
+            [
+              "Wrote SQL queries to pull weekly sales data for 40 stores",
+              "Built an Excel report showing which products were out of stock most often; my manager used it in weekly store meetings",
+              "Cleaned a messy vendor spreadsheet (about 12,000 rows) in Python so it could be loaded into the database"
+            ]
+          ],
+          [
+            "j2",
+            "Student Worker, University IT Help Desk · 2024 to present",
+            [
+              "Answer about 30 help tickets a week from students and staff",
+              "Wrote 5 how-to guides for common Wi-Fi and password problems"
+            ]
+          ]
+        ],
+        "projects": [
+          [
+            "p1",
+            "Campus Dining Dashboard (class project, team of 3)",
+            ["Used Tableau to show meal swipe trends by hour so dining staff could see their busiest times"]
+          ]
+        ],
+        "skills": "SQL, Python (pandas), Excel, Tableau, Git (basic)"
+      },
+      "labels": {
+        "degree": ["backed", "Degree and graduation date listed", ["edu"]],
+        "sql": ["backed", "Used both in the Hartwell internship", ["j1-0", "j1-2"]],
+        "bi": ["backed", "Tableau in the dining dashboard project", ["p1-0"]],
+        "comm": ["backed", "Wrote how-to guides; answers help tickets", ["j2-1", "j2-0"]],
+        "team": ["missing", "Only a class project with a team of 3", ["p1"]],
+        "intern": ["backed", "Internship at a grocery chain", ["j1"]],
+        "excel": ["backed", "Built an Excel report", ["j1-1"]],
+        "cloud": ["missing", "Not mentioned", []],
+        "used": ["backed", "Manager used the report in weekly meetings", ["j1-1"]],
+        "nums": [
+          "backed",
+          "40 stores · ~12,000 rows · ~30 tickets/week · 5 guides",
+          ["j1-0", "j1-2", "j2-0", "j2-1"]
+        ]
+      },
+      "extra": []
+    },
+    "B": {
+      "name": "Applicant B",
+      "applied": "Applied Nov 4",
+      "resume": {
+        "edu": "B.S. Data Science, Midwest State University (fictional) · Expected May 2027 · GPA 3.5",
+        "sum": "Results-driven Data Science student with a passion for transforming complex data into actionable insights that drive operational excellence. Proven ability to collaborate with cross-functional stakeholders and communicate findings to non-technical audiences.",
+        "jobs": [
+          [
+            "j1",
+            "Data Analytics Intern, Hartwell Foods (fictional) · Summer 2026",
+            [
+              "Leveraged advanced SQL to architect scalable data pipelines, enabling data-driven decision-making across a 40-store retail network",
+              "Spearheaded the development of an inventory analytics solution, driving improved stock availability and operational efficiency",
+              "Engineered robust Python-based ETL workflows to cleanse and transform 12,000+ records, ensuring end-to-end data integrity"
+            ]
+          ],
+          [
+            "j2",
+            "IT Support Specialist, University IT Help Desk · 2024 to present",
+            [
+              "Delivered exceptional technical support to diverse stakeholders, resolving 30+ tickets weekly with a focus on customer satisfaction",
+              "Authored comprehensive knowledge base documentation, streamlining issue resolution across campus"
+            ]
+          ]
+        ],
+        "projects": [
+          [
+            "p1",
+            "Campus Dining Analytics Dashboard",
+            [
+              "Designed and deployed an interactive Tableau dashboard delivering real-time insights into dining utilization patterns, empowering stakeholders to optimize staffing"
+            ]
+          ]
+        ],
+        "skills": "SQL, Python (pandas, NumPy), Power BI, Tableau, Excel (pivot tables, VLOOKUP), Azure, AWS, Git, Agile, cross-functional collaboration, stakeholder communication"
+      },
+      "labels": {
+        "degree": ["backed", "Degree and graduation date listed", ["edu"]],
+        "sql": ["backed", "Used both in the Hartwell internship", ["j1-0", "j1-2"]],
+        "bi": ["backed", "Tableau in the dining dashboard project (Power BI only in skills)", ["p1-0"]],
+        "comm": ["backed", "Wrote documentation; handles support tickets", ["j2-1", "j2-0"]],
+        "team": ["claimed", "Only in the summary and skills list", ["sum", "skills"]],
+        "intern": ["backed", "Internship across a 40-store retail network", ["j1", "j1-0"]],
+        "excel": ["claimed", "Only in the skills list", ["skills"]],
+        "cloud": ["claimed", "Azure and AWS are only in the skills list", ["skills"]],
+        "used": ["claimed", "“Driving improved stock availability” doesn’t say who used it", ["j1-1"]],
+        "nums": ["backed", "40-store network · 12,000+ records · 30+ tickets weekly", ["j1-0", "j1-2", "j2-0"]]
+      },
+      "extra": ["Power BI", "Agile", "NumPy"]
+    }
+  }
+}

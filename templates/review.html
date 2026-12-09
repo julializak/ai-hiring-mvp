@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recruiter Review Checklist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, practical recruiting software
+   IDEA: an applicant tracker's review screen, minus the match score
+   PICTURE: the three working panes: who, their resume, the checklist
+   COLOUR and TYPE: pale grey ground, white panels, Notre Dame blue for approved/backed, red for only-claimed; Inter (Georgia on the resume)
+   LAYOUT: top bar with the job, then list | resume | checklist; stacks on narrow screens */
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f2,#121413);--panel:light-dark(#fff,#1b1e1c);--ink:light-dark(#16201b,#e8ece9);--mute:light-dark(#6a736e,#98a29c);--line:light-dark(#e3e6e3,#2b302d);--blue:light-dark(#0C2340,#8DB4E2);--bsoft:light-dark(#E6EBF2,#1B2A40);--onblue:light-dark(#fff,#0C2340);--red:light-dark(#b42318,#ff7b6e);--rsoft:light-dark(#fdecea,#3a1f1c);--grey:light-dark(#f1f2f1,#242826)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--panel);border-bottom:1px solid var(--line);padding:14px max(3vw,16px);display:flex;flex-wrap:wrap;gap:6px 24px;align-items:center;justify-content:space-between}
+.top h1{font-size:20px;margin:0;font-weight:700}
+.meta{color:var(--mute);font-size:13px}
+.meta b{color:var(--blue);font-weight:600;background:var(--bsoft);padding:2px 8px;border-radius:99px;margin-right:6px}
+.demo{font-size:12.5px;color:var(--mute);border:1px dashed var(--line);border-radius:8px;padding:5px 10px;background:var(--bg)}
+</style>
+<header class="top">
+  <div>
+    <h1 id="jobTitle">&nbsp;</h1>
+    <div class="meta"><b id="jobStatus"></b><span id="jobDetails"></span></div>
+  </div>
+  <div class="demo">Demo: sample results prepared ahead of time. No AI is running. Posting and applicants are made up.</div>
+</header>
+
+<style>
+.grid{display:grid;grid-template-columns:250px minmax(0,1fr) minmax(0,1.05fr);gap:14px;padding:14px max(3vw,16px) 28px;max-width:1500px;margin:0 auto;align-items:start}
+.pane{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.pane h2{font-size:13px;font-weight:600;color:var(--mute);margin:0;padding:12px 16px;border-bottom:1px solid var(--line)}
+@media(max-width:1050px){.grid{grid-template-columns:220px minmax(0,1fr)}.check{grid-column:1/-1}}
+@media(max-width:640px){.grid{grid-template-columns:minmax(0,1fr)}}
+/* applicant list */
+.app{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 16px;cursor:pointer;min-height:64px}
+.app:last-child{border-bottom:0}
+.app[aria-current=true]{background:var(--grey);box-shadow:inset 3px 0 0 var(--blue)}
+.av{width:36px;height:36px;border-radius:50%;background:var(--bsoft);color:var(--blue);display:grid;place-items:center;font-weight:700;flex:none}
+.app .n{font-weight:600}
+.app .s{font-size:12.5px;color:var(--mute)}
+.st{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--grey);color:var(--mute)}
+.st.rev{background:var(--bsoft);color:var(--blue)}
+.listnote{font-size:12.5px;color:var(--mute);padding:10px 16px;margin:0;border-top:1px solid var(--line)}
+.err{color:var(--red);font-size:13px;padding:12px 16px;margin:0}
+</style>
+<main class="grid">
+<aside class="pane">
+  <h2 id="appsTitle">Applicants · in order received</h2>
+  <div id="apps"></div>
+  <p class="listnote">No match scores. Every applicant stays on the list until you decide.</p>
+</aside>
+
+<style>
+/* PDF viewer: grey toolbar, grey backdrop, white letter-size page (stays white in dark mode, like a real viewer) */
+.pdfbar{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:6px 14px;font-size:12.5px;background:light-dark(#e4e6e9,#2a2d31);color:light-dark(#3c4043,#c8cbd0);border-bottom:1px solid light-dark(#d2d5d9,#1c1e21)}
+.pdfbar .fn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pdfbar .pg{white-space:nowrap;font-variant-numeric:tabular-nums}
+.viewer{background:light-dark(#cfd2d6,#1f2124);padding:18px;container-type:inline-size}
+.page{width:100%;max-width:720px;margin:0 auto;aspect-ratio:8.5/11;background:#fff;color:#111;box-shadow:0 1px 3px rgba(0,0,0,.25),0 6px 18px rgba(0,0,0,.18);
+  padding:8.82%; /* 0.75in of an 8.5in-wide page */
+  font:clamp(11.5px,2.1cqw,14px)/1.38 Georgia,"Times New Roman",serif;color-scheme:light}
+.page .nm{font-size:1.6em;font-weight:700;text-align:center;margin:0}
+.page .edu{display:block;text-align:center;margin:2px 0 0}
+.page h3{font-size:1.05em;font-weight:700;font-variant:small-caps;letter-spacing:.04em;margin:1em 0 .35em;padding-bottom:1px;border-bottom:1px solid #333}
+.page .row{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.page .row b{font-weight:700}
+.page .row .dt{white-space:nowrap;flex:none}
+.page ul{margin:.15em 0 .5em;padding-left:1.3em}
+.page li{margin:.1em 0}
+.ln{border-radius:3px;padding:1px 3px;margin:0 -3px;transition:background .15s}
+.ln.hl-backed{background:#E6EBF2;box-shadow:0 0 0 1px #0C2340}
+.ln.hl-claimed{background:#fdecea;box-shadow:0 0 0 1px #b42318}
+.hint{font-size:12.5px;color:var(--mute);margin:0;padding:10px 16px 14px;border-top:1px solid var(--line)}
+</style>
+<section class="pane">
+  <h2 id="resTitle">Resume</h2>
+  <div class="pdfbar"><span class="fn" id="fileName"></span><span class="pg">1 / 1</span></div>
+  <div class="viewer"><div class="page" id="resume"></div></div>
+  <p class="hint">Hover or tap a checklist item to highlight the line behind it.</p>
+</section>
+
+<style>
+.check .sec{padding:4px 16px 8px}
+.sh{display:flex;justify-content:space-between;align-items:baseline;margin:12px 0 4px}
+.sh h3{font-size:15px;margin:0}
+.cnt{font-size:12.5px;color:var(--mute);white-space:nowrap}
+.bar{height:4px;background:var(--grey);border-radius:99px;margin-bottom:6px}
+.bar i{display:block;height:100%;background:var(--blue);border-radius:99px;transition:width .2s}
+.it{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:9px 6px;border-radius:8px;cursor:default}
+.it:hover,.it.on{background:var(--grey)}
+.box{width:28px;height:28px;border-radius:7px;border:1.5px solid var(--line);background:var(--panel);display:grid;place-items:center;cursor:pointer;color:transparent;font-weight:700;padding:0;position:relative}
+.box::after{content:"";position:absolute;inset:-8px}
+.box[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--onblue)}
+.nm2{font-weight:600;display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center}
+.pill{font-size:11.5px;font-weight:600;padding:1px 8px;border-radius:99px;white-space:nowrap}
+.pill.backed{background:var(--bsoft);color:var(--blue)}
+.pill.claimed{background:var(--rsoft);color:var(--red)}
+.pill.missing{background:var(--grey);color:var(--mute)}
+.why{font-size:13px;color:var(--mute);margin:2px 0 0}
+.extra{margin:6px 16px 0;padding:10px 12px;border-radius:8px;background:var(--rsoft);font-size:13px}
+.extra b{color:var(--red)}
+.extra.none{background:var(--grey);color:var(--mute)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;padding:14px 16px 16px}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:9px 14px;min-height:44px;font-weight:600;cursor:pointer}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:var(--onblue)}
+.foot{font-size:12.5px;color:var(--mute);margin:0;padding:0 16px 16px}
+</style>
+<section class="pane check">
+  <h2 id="chkTitle">Checklist</h2>
+  <div id="list"></div>
+  <div id="extra"></div>
+  <div class="acts">
+    <button class="btn pri" id="done">Mark as reviewed</button>
+    <button class="btn" id="next">Next applicant →</button>
+  </div>
+  <p class="foot">The tool only points to the proof. You approve each item and make every decision.</p>
+</section>
+</main>
+
+<script>
+(async () => {
+const $ = id => document.getElementById(id);
+
+// Load the data: /api/sample has the posting, checklist and resumes; /api/labels has get_labels() output.
+let sample, labels;
+try {
+  [sample, labels] = await Promise.all(["/api/sample", "/api/labels"].map(u => fetch(u).then(r => { if(!r.ok) throw new Error(u); return r.json(); })));
+} catch (e) {
+  $("apps").innerHTML = `<p class="err">Couldn't load the sample data. Is app.py running?</p>`;
+  return;
+}
+
+const T = sample.status_names, SECTIONS = sample.sections, APPS = {};
+for (const id in sample.applicants) APPS[id] = {...sample.applicants[id], ...labels[id]};
+const ORDER = Object.keys(APPS), TOTAL = SECTIONS.reduce((n, [, items]) => n + items.length, 0);
+const state = {};
+ORDER.forEach(id => state[id] = {ok:new Set(), done:false});
+let cur = ORDER[0];
+
+$("jobTitle").textContent = sample.posting.title;
+$("jobStatus").textContent = sample.posting.status;
+$("jobDetails").textContent = sample.posting.details;
+$("appsTitle").textContent = `Applicants (${ORDER.length}) · in order received`;
+
+function status(id){
+  const s = state[id];
+  if(s.done) return `<span class="st rev">Reviewed · ${s.ok.size}/${TOTAL}</span>`;
+  if(s.ok.size) return `<span class="st">In review · ${s.ok.size}/${TOTAL}</span>`;
+  return `<span class="st">Not started</span>`;
+}
+function renderApps(){
+  $("apps").innerHTML = ORDER.map(id => {
+    const a = APPS[id];
+    return `<button class="app" data-id="${id}" aria-current="${id===cur}"><span class="av">${id}</span>` +
+      `<span><span class="n">${a.name}</span><br><span class="s">${a.applied}</span><br>${status(id)}</span></button>`;
+  }).join("");
+}
+function li(id, text){ return `<li><span class="ln" data-ln="${id}">${text}</span></li>`; }
+// Title row: bold title on the left, date on the right (split at the last " · ").
+function row(id, text){
+  const i = text.lastIndexOf(" · ");
+  const [t, d] = i < 0 ? [text, ""] : [text.slice(0, i), text.slice(i + 3)];
+  return `<div class="ln row" data-ln="${id}"><b>${t}</b><span class="dt">${d}</span></div>`;
+}
+function entries(list){
+  return list.map(([id,t,bs]) => row(id, t) + `<ul>${bs.map((b,i)=>li(`${id}-${i}`,b)).join("")}</ul>`).join("");
+}
+function renderResume(){
+  const a = APPS[cur], r = a.resume;
+  $("resTitle").textContent = `Resume · ${a.name}`;
+  $("fileName").textContent = `applicant_${cur.toLowerCase()}_resume.pdf`;
+  let h = `<p class="nm">${a.name}</p><span class="ln edu" data-ln="edu">${r.edu}</span>`;
+  if(r.sum) h += `<h3>Summary</h3><span class="ln" data-ln="sum">${r.sum}</span>`;
+  h += `<h3>Experience</h3>` + entries(r.jobs);
+  h += `<h3>Projects</h3>` + entries(r.projects);
+  h += `<h3>Skills</h3><span class="ln" data-ln="skills">${r.skills}</span>`;
+  $("resume").innerHTML = h;
+}
+function renderList(){
+  const a = APPS[cur], ok = state[cur].ok;
+  $("chkTitle").textContent = `Checklist · ${a.name}`;
+  $("list").innerHTML = SECTIONS.map(([title, items]) => {
+    const n = items.filter(([k]) => ok.has(k)).length;
+    return `<div class="sec"><div class="sh"><h3>${title}</h3><span class="cnt">${n} of ${items.length} approved</span></div>` +
+      `<div class="bar"><i style="width:${n/items.length*100}%"></i></div>` +
+      items.map(([k,name]) => {
+        const [st, why] = a.labels[k], on = ok.has(k);
+        return `<div class="it" data-k="${k}"><button class="box" data-k="${k}" aria-pressed="${on}" aria-label="Approve: ${name}">✓</button>` +
+          `<div><div class="nm2">${name}<span class="pill ${st}">${T[st]}</span></div><p class="why">${why}</p></div></div>`;
+      }).join("") + `</div>`;
+  }).join("");
+  $("extra").innerHTML = a.extra.length
+    ? `<div class="extra"><b>Listed with nothing behind it:</b> ${a.extra.join(", ")}</div>`
+    : `<div class="extra none">Nothing listed without proof.</div>`;
+  $("done").textContent = state[cur].done ? "Reviewed ✓" : "Mark as reviewed";
+}
+function highlight(k){
+  document.querySelectorAll(".ln").forEach(e => e.classList.remove("hl-backed","hl-claimed"));
+  document.querySelectorAll(".it").forEach(e => e.classList.toggle("on", e.dataset.k===k));
+  if(!k) return;
+  const [st,,lines] = APPS[cur].labels[k];
+  const cls = st==="backed" ? "hl-backed" : "hl-claimed";
+  let first = null;
+  lines.forEach(id => { const e = document.querySelector(`.ln[data-ln="${id}"]`); if(e){ e.classList.add(cls); first = first||e; } });
+  return first;
+}
+function render(){ renderApps(); renderResume(); renderList(); }
+
+$("apps").addEventListener("click", e => { const b = e.target.closest(".app"); if(!b) return; cur = b.dataset.id; render(); });
+$("list").addEventListener("click", e => {
+  const box = e.target.closest(".box");
+  if(box){ const ok = state[cur].ok, k = box.dataset.k; ok.has(k) ? ok.delete(k) : ok.add(k); state[cur].done=false; renderApps(); renderList(); highlight(k); return; }
+  const it = e.target.closest(".it"); if(it){ const f = highlight(it.dataset.k); if(f && window.innerWidth<1050) f.scrollIntoView({block:"center",behavior:"smooth"}); }
+});
+$("list").addEventListener("mouseover", e => { const it = e.target.closest(".it"); if(it) highlight(it.dataset.k); });
+$("list").addEventListener("mouseleave", () => highlight(null));
+$("done").addEventListener("click", () => { state[cur].done = !state[cur].done; renderApps(); renderList(); });
+$("next").addEventListener("click", () => { cur = ORDER[(ORDER.indexOf(cur)+1)%ORDER.length]; render(); });
+render();
+})();
+</script>
+</body>
+</html>
