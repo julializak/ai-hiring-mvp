@@ -84,7 +84,16 @@
           ["j1-0", "j1-2", "j2-0", "j2-1"]
         ]
       },
-      "extra": []
+      "extra": [],
+      "suggestions": {
+        "team": [
+          "Join a team project with people outside data, like a hackathon or a student club's tech role, and say who you worked with."
+        ],
+        "cloud": [
+          "Microsoft Learn's free Azure Fundamentals (AZ-900) learning path.",
+          "AWS Skill Builder's free Cloud Practitioner Essentials course."
+        ]
+      }
     },
     "B": {
       "name": "Applicant B",
@@ -134,7 +143,20 @@
         "used": ["claimed", "“Driving improved stock availability” doesn’t say who used it", ["j1-1"]],
         "nums": ["backed", "40-store network · 12,000+ records · 30+ tickets weekly", ["j1-0", "j1-2", "j2-0"]]
       },
-      "extra": ["Power BI", "Agile", "NumPy"]
+      "extra": ["Power BI", "Agile", "NumPy"],
+      "suggestions": {
+        "team": [
+          "Name who you worked with in a line you already have, like store managers at Hartwell or the campus dining staff."
+        ],
+        "excel": [
+          "Microsoft's free Excel video training covers PivotTables and lookups. Use them in a project and describe the result."
+        ],
+        "cloud": [
+          "Microsoft Learn's free Azure Fundamentals (AZ-900) learning path.",
+          "AWS Skill Builder's free Cloud Practitioner Essentials course."
+        ],
+        "used": ["Say who used your inventory analysis and what changed because of it."]
+      }
     }
   }
 }

@@ -2,7 +2,7 @@ import json
 from http.server import HTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
 
-from labels import load_sample, get_labels
+from labels import load_sample, get_labels, get_suggestions
 
 HOST, PORT = "127.0.0.1", 8000
 PAGE = Path(__file__).parent / "templates" / "review.html"
@@ -13,15 +13,19 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/":
             self.send(200, "text/html; charset=utf-8", PAGE.read_bytes())
         elif self.path == "/api/sample":
-            # Everything the page needs except the labels.
+            # Everything the page needs except the labels and suggestions.
             data = load_sample()
             for applicant in data["applicants"].values():
                 applicant.pop("labels")
                 applicant.pop("extra")
+                applicant.pop("suggestions")
             self.send_json(data)
         elif self.path == "/api/labels":
             data = load_sample()
             self.send_json({aid: get_labels(data, aid) for aid in data["applicants"]})
+        elif self.path == "/api/suggestions":
+            data = load_sample()
+            self.send_json({aid: get_suggestions(data, aid) for aid in data["applicants"]})
         else:
             self.send(404, "text/plain; charset=utf-8", b"Not found")
 

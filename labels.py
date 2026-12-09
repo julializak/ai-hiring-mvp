@@ -26,3 +26,28 @@ def get_labels(data, applicant_id):
     """
     applicant = data["applicants"][applicant_id]
     return {"labels": applicant["labels"], "extra": applicant["extra"]}
+
+
+PROOF_FIRST = "If you've already done this, add a job or project line that shows it."
+
+
+def get_suggestions(data, applicant_id):
+    """Return suggestions for the checklist items the resume didn't back up.
+
+    Shape:
+        {item_key: [suggestion, ...], ...}
+
+    For now this just returns the pre-written suggestions from sample.json.
+    A real LLM call could replace the lookup later, returning the same shape,
+    and nothing else would need to change.
+
+    For "claimed" items (listed but not shown), the first suggestion is always
+    PROOF_FIRST, so the tool asks for real proof before suggesting courses.
+    """
+    applicant = data["applicants"][applicant_id]
+    out = {}
+    for key, tips in applicant["suggestions"].items():
+        if applicant["labels"][key][0] == "claimed":
+            tips = [PROOF_FIRST] + tips
+        out[key] = tips
+    return out

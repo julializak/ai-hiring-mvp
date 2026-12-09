@@ -12,7 +12,7 @@
    PICTURE: the three working panes: who, their resume, the checklist
    COLOUR and TYPE: pale grey ground, white panels, Notre Dame blue for approved, green for backed, red for only-claimed; Inter (Georgia on the resume)
    LAYOUT: top bar with the job, then list | resume | checklist; stacks on narrow screens */
-:root{color-scheme:light dark;--bg:light-dark(#f3f4f2,#121413);--panel:light-dark(#fff,#1b1e1c);--ink:light-dark(#16201b,#e8ece9);--mute:light-dark(#6a736e,#98a29c);--line:light-dark(#e3e6e3,#2b302d);--blue:light-dark(#0C2340,#8DB4E2);--bsoft:light-dark(#E6EBF2,#1B2A40);--onblue:light-dark(#fff,#0C2340);--green:light-dark(#1d6b4f,#5cc79b);--gsoft:light-dark(#e6f2ec,#1c3329);--red:light-dark(#b42318,#ff7b6e);--rsoft:light-dark(#fdecea,#3a1f1c);--grey:light-dark(#f1f2f1,#242826)}
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f2,#121413);--panel:light-dark(#fff,#1b1e1c);--ink:light-dark(#16201b,#e8ece9);--mute:light-dark(#6a736e,#98a29c);--line:light-dark(#e3e6e3,#2b302d);--blue:light-dark(#0C2340,#8DB4E2);--bsoft:light-dark(#E6EBF2,#1B2A40);--onblue:light-dark(#fff,#0C2340);--green:light-dark(#1d6b4f,#5cc79b);--gsoft:light-dark(#e6f2ec,#1c3329);--gold:light-dark(#C99700,#D9B13B);--goldsoft:light-dark(#FBF3DC,#3a3116);--goldink:light-dark(#7a5c00,#E8C766);--red:light-dark(#b42318,#ff7b6e);--rsoft:light-dark(#fdecea,#3a1f1c);--grey:light-dark(#f1f2f1,#242826)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -21,7 +21,7 @@ button{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body data-mode="recruiter">
 
 <style>
 .top{background:var(--panel);border-bottom:1px solid var(--line);padding:14px max(3vw,16px);display:flex;flex-wrap:wrap;gap:6px 24px;align-items:center;justify-content:space-between}
@@ -29,11 +29,21 @@ button{font:inherit;color:inherit}
 .meta{color:var(--mute);font-size:13px}
 .meta b{color:var(--blue);font-weight:600;background:var(--bsoft);padding:2px 8px;border-radius:99px;margin-right:6px}
 .demo{font-size:12.5px;color:var(--mute);border:1px dashed var(--line);border-radius:8px;padding:5px 10px;background:var(--bg)}
+/* Recruiter / Applicant toggle */
+.views{display:flex;gap:6px}
+.view{border:1.5px solid var(--line);background:var(--panel);border-radius:99px;padding:6px 16px;min-height:36px;font-weight:600;font-size:14px;cursor:pointer;color:var(--mute)}
+#viewRec[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--onblue)}
+#viewApl[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#0C2340}
+body[data-mode=recruiter] .apl, body[data-mode=applicant] .rec{display:none}
 </style>
 <header class="top">
   <div>
     <h1 id="jobTitle">&nbsp;</h1>
     <div class="meta"><b id="jobStatus"></b><span id="jobDetails"></span></div>
+  </div>
+  <div class="views" role="group" aria-label="Choose a view">
+    <button class="view" id="viewRec" aria-pressed="true">Recruiter</button>
+    <button class="view" id="viewApl" aria-pressed="false">Applicant</button>
   </div>
   <div class="demo">Demo: sample results prepared ahead of time. No AI is running. Posting and applicants are made up.</div>
 </header>
@@ -57,10 +67,28 @@ button{font:inherit;color:inherit}
 .err{color:var(--red);font-size:13px;padding:12px 16px;margin:0}
 </style>
 <main class="grid">
-<aside class="pane">
+<aside class="pane rec">
   <h2 id="appsTitle">Applicants · in order received</h2>
   <div id="apps"></div>
   <p class="listnote">No match scores. Every applicant stays on the list until you decide.</p>
+</aside>
+
+<style>
+/* applicant view */
+.job{padding:12px 16px}
+.job .n{font-weight:600}
+.job .s{font-size:12.5px;color:var(--mute)}
+.tip{padding:10px 16px;border-bottom:1px solid var(--line)}
+.tip ul{margin:4px 0 0;padding-left:18px;font-size:13.5px}
+.tip li{margin:2px 0}
+.tip li.proof{font-weight:600}
+.pill.add{background:var(--goldsoft);color:var(--goldink)}
+.pill.notyet{background:var(--grey);color:var(--mute)}
+</style>
+<aside class="pane apl">
+  <h2>My applications</h2>
+  <div class="job" id="myJob"></div>
+  <p class="listnote" id="viewingAs"></p>
 </aside>
 
 <style>
@@ -89,7 +117,7 @@ button{font:inherit;color:inherit}
   <h2 id="resTitle">Resume</h2>
   <div class="pdfbar"><span class="fn" id="fileName"></span><span class="pg">1 / 1</span></div>
   <div class="viewer"><div class="page" id="resume"></div></div>
-  <p class="hint">Hover or tap a checklist item to highlight the line behind it.</p>
+  <p class="hint rec">Hover or tap a checklist item to highlight the line behind it.</p>
 </section>
 
 <style>
@@ -118,7 +146,13 @@ button{font:inherit;color:inherit}
 .btn.pri{background:var(--blue);border-color:var(--blue);color:var(--onblue)}
 .foot{font-size:12.5px;color:var(--mute);margin:0;padding:0 16px 16px}
 </style>
-<section class="pane check">
+<section class="pane check apl">
+  <h2>Ways to strengthen your resume</h2>
+  <div id="tips"></div>
+  <p class="foot" style="padding-top:12px">Only the items your resume didn't show yet. Real proof comes first, then ways to build the skill.</p>
+</section>
+
+<section class="pane check rec">
   <h2 id="chkTitle">Checklist</h2>
   <div id="list"></div>
   <div id="extra"></div>
@@ -135,16 +169,18 @@ button{font:inherit;color:inherit}
 const $ = id => document.getElementById(id);
 
 // Load the data: /api/sample has the posting, checklist and resumes; /api/labels has get_labels() output.
-let sample, labels;
+let sample, labels, suggestions;
 try {
-  [sample, labels] = await Promise.all(["/api/sample", "/api/labels"].map(u => fetch(u).then(r => { if(!r.ok) throw new Error(u); return r.json(); })));
+  [sample, labels, suggestions] = await Promise.all(["/api/sample", "/api/labels", "/api/suggestions"].map(u => fetch(u).then(r => { if(!r.ok) throw new Error(u); return r.json(); })));
 } catch (e) {
   $("apps").innerHTML = `<p class="err">Couldn't load the sample data. Is app.py running?</p>`;
   return;
 }
 
 const T = sample.status_names, SECTIONS = sample.sections, APPS = {};
-for (const id in sample.applicants) APPS[id] = {...sample.applicants[id], ...labels[id]};
+for (const id in sample.applicants) APPS[id] = {...sample.applicants[id], ...labels[id], suggestions: suggestions[id]};
+const APL_T = {claimed:"Add proof", missing:"Not on your resume yet"};  // softer wording for applicants
+let mode = "recruiter";
 const ORDER = Object.keys(APPS), TOTAL = SECTIONS.reduce((n, [, items]) => n + items.length, 0);
 const state = {};
 ORDER.forEach(id => state[id] = {ok:new Set(), done:false});
@@ -180,7 +216,7 @@ function entries(list){
 }
 function renderResume(){
   const a = APPS[cur], r = a.resume;
-  $("resTitle").textContent = `Resume · ${a.name}`;
+  $("resTitle").textContent = mode === "applicant" ? "Your resume (as submitted)" : `Resume · ${a.name}`;
   $("fileName").textContent = `applicant_${cur.toLowerCase()}_resume.pdf`;
   let h = `<p class="nm">${a.name}</p><span class="ln edu" data-ln="edu">${r.edu}</span>`;
   if(r.sum) h += `<h3>Summary</h3><span class="ln" data-ln="sum">${r.sum}</span>`;
@@ -217,7 +253,27 @@ function highlight(k){
   lines.forEach(id => { const e = document.querySelector(`.ln[data-ln="${id}"]`); if(e){ e.classList.add(cls); first = first||e; } });
   return first;
 }
-function render(){ renderApps(); renderResume(); renderList(); }
+function renderApplicant(){
+  const a = APPS[cur], s = state[cur];
+  const st = s.done ? `<span class="st rev">Reviewed</span>` : s.ok.size ? `<span class="st">Under review</span>` : `<span class="st">Submitted</span>`;
+  $("myJob").innerHTML = `<div class="n">${sample.posting.title}</div><div class="s">${sample.posting.details}</div><div class="s">${a.applied}</div>${st}`;
+  $("viewingAs").textContent = `Viewing as ${a.name}. Switch applicants in the Recruiter view.`;
+  const flagged = SECTIONS.flatMap(([, items]) => items).filter(([k]) => a.labels[k][0] !== "backed");
+  $("tips").innerHTML = flagged.length ? flagged.map(([k, name]) => {
+    const st = a.labels[k][0], tips = a.suggestions[k] || [];
+    return `<div class="tip"><div class="nm2">${name}<span class="pill ${st==="claimed" ? "add" : "notyet"}">${APL_T[st]}</span></div>` +
+      `<ul>${tips.map((t, i) => `<li${st==="claimed" && i===0 ? ' class="proof"' : ""}>${t}</li>`).join("")}</ul></div>`;
+  }).join("") : `<p class="foot" style="padding-top:12px">Every checklist item is backed by your resume.</p>`;
+}
+function setMode(m){
+  mode = m;
+  document.body.dataset.mode = m;
+  $("viewRec").setAttribute("aria-pressed", m === "recruiter");
+  $("viewApl").setAttribute("aria-pressed", m === "applicant");
+  highlight(null);
+  render();
+}
+function render(){ renderApps(); renderResume(); renderList(); renderApplicant(); }
 
 $("apps").addEventListener("click", e => { const b = e.target.closest(".app"); if(!b) return; cur = b.dataset.id; render(); });
 $("list").addEventListener("click", e => {
@@ -229,7 +285,9 @@ $("list").addEventListener("mouseover", e => { const it = e.target.closest(".it"
 $("list").addEventListener("mouseleave", () => highlight(null));
 $("done").addEventListener("click", () => { state[cur].done = !state[cur].done; renderApps(); renderList(); });
 $("next").addEventListener("click", () => { cur = ORDER[(ORDER.indexOf(cur)+1)%ORDER.length]; render(); });
-render();
+$("viewRec").addEventListener("click", () => setMode("recruiter"));
+$("viewApl").addEventListener("click", () => setMode("applicant"));
+setMode("recruiter");
 })();
 </script>
 </body>

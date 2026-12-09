@@ -22,16 +22,18 @@ Then open http://127.0.0.1:8000. Press `Ctrl+C` in the terminal to stop the serv
   - Tick the box to approve an item.
   - Use **Mark as reviewed** and **Next applicant →** to move through the list.
 
+Click **Applicant** at the top to see the selected applicant's side: their application, their resume, and suggestions for the items their resume didn't back up.
+
 Approvals reset when you reload the page. Nothing is saved.
 
 ## How it's built
 Plain Python standard library (`http.server`) plus one HTML page. There are no frameworks.
 
 ```
-app.py                 local server: "/" serves the page, "/api/sample" and "/api/labels" serve JSON
-labels.py              load_sample() and get_labels(data, applicant_id)
-data/sample.json       posting, checklist, both resumes, and the pre-made labels
-templates/review.html  the page; its JavaScript fetches the two /api routes on load
+app.py                 local server: "/" serves the page; "/api/sample", "/api/labels" and "/api/suggestions" serve JSON
+labels.py              load_sample(), get_labels(data, applicant_id) and get_suggestions(data, applicant_id)
+data/sample.json       posting, checklist, both resumes, and the pre-made labels and suggestions
+templates/review.html  the page; its JavaScript fetches the three /api routes on load
 ```
 
 To check the data the page receives, run this while the server is running:
