@@ -3,6 +3,8 @@ Wizard of Oz prototype for CSE 60427 research project: The Two Sides of the AI H
 
 A recruiter review screen for one entry-level job posting. Instead of a match score, each applicant gets a checklist showing which requirements their resume actually backs up. No AI is running: the labels are prepared ahead of time in `data/sample.json`.
 
+> **What's a Wizard of Oz prototype?** It's named after the wizard who turns out to be a person behind a curtain pulling levers. The prototype looks like it's powered by AI, but a human prepared all the answers in advance. That way we can test whether recruiters find the idea useful before building the real thing. Pay no attention to the JSON file behind the curtain.
+
 ## Run it
 Needs Python 3 only, with no packages to install.
 
