@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recruiter Review Checklist</title>
+<meta name="claude:search" content="A recruiter review screen prototype for one entry-level job posting, laid out like an applicant tracking system. A list of applicants sits on the left, the selected resume in the middle, and a checklist on the right where the recruiter approves minimum requirements, nice to haves and stand-outs; hovering an item highlights the resume line that backs it. Clean light panels with a green accent and no scores or rankings.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, practical recruiting software
+   IDEA: an applicant tracker's review screen, minus the match score
+   PICTURE: the three working panes: who, their resume, the checklist
+   COLOUR and TYPE: pale grey ground, white panels, deep green for approved/backed, red for only-claimed; Inter
+   LAYOUT: top bar with the job, then list | resume | checklist; stacks on narrow screens */
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f2,#121413);--panel:light-dark(#fff,#1b1e1c);--ink:light-dark(#16201b,#e8ece9);--mute:light-dark(#6a736e,#98a29c);--line:light-dark(#e3e6e3,#2b302d);--green:light-dark(#1d6b4f,#5cc79b);--gsoft:light-dark(#e6f2ec,#1c3329);--red:light-dark(#b42318,#ff7b6e);--rsoft:light-dark(#fdecea,#3a1f1c);--gsoft2:light-dark(#f1f2f1,#242826)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--panel);border-bottom:1px solid var(--line);padding:14px max(3vw,16px);display:flex;flex-wrap:wrap;gap:6px 24px;align-items:center;justify-content:space-between}
+.top h1{font-size:20px;margin:0;font-weight:700}
+.meta{color:var(--mute);font-size:13px}
+.meta b{color:var(--green);font-weight:600;background:var(--gsoft);padding:2px 8px;border-radius:99px;margin-right:6px}
+.demo{font-size:12.5px;color:var(--mute);border:1px dashed var(--line);border-radius:8px;padding:5px 10px;background:var(--bg)}
+</style>
+<header class="top">
+  <div>
+    <h1>Data Analyst I (Entry Level)</h1>
+    <div class="meta"><b>Open</b>Lakeshore Industrial Systems · Midwest, hybrid · Full-time, summer 2027</div>
+  </div>
+  <div class="demo">Demo: sample results prepared ahead of time. No AI is running. Posting and applicants are made up.</div>
+</header>
+
+<style>
+.grid{display:grid;grid-template-columns:250px minmax(0,1fr) minmax(0,1.05fr);gap:14px;padding:14px max(3vw,16px) 28px;max-width:1500px;margin:0 auto;align-items:start}
+.pane{background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.pane h2{font-size:13px;font-weight:600;color:var(--mute);margin:0;padding:12px 16px;border-bottom:1px solid var(--line)}
+@media(max-width:1050px){.grid{grid-template-columns:220px minmax(0,1fr)}.check{grid-column:1/-1}}
+@media(max-width:640px){.grid{grid-template-columns:minmax(0,1fr)}}
+/* applicant list */
+.app{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 16px;cursor:pointer;min-height:64px}
+.app:last-child{border-bottom:0}
+.app[aria-current=true]{background:var(--gsoft2);box-shadow:inset 3px 0 0 var(--green)}
+.av{width:36px;height:36px;border-radius:50%;background:var(--gsoft);color:var(--green);display:grid;place-items:center;font-weight:700;flex:none}
+.app .n{font-weight:600}
+.app .s{font-size:12.5px;color:var(--mute)}
+.st{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--gsoft2);color:var(--mute)}
+.st.rev{background:var(--gsoft);color:var(--green)}
+.listnote{font-size:12.5px;color:var(--mute);padding:10px 16px;margin:0;border-top:1px solid var(--line)}
+</style>
+<main class="grid">
+<aside class="pane">
+  <h2>Applicants (2) · in order received</h2>
+  <div id="apps"></div>
+  <p class="listnote">No match scores. Every applicant stays on the list until you decide.</p>
+</aside>
+
+<style>
+.resume{padding:18px 22px 22px;font-size:14.5px}
+.resume .nm{font-size:18px;font-weight:700;margin:0}
+.resume h3{font-size:12px;font-weight:600;color:var(--mute);margin:16px 0 6px;letter-spacing:0}
+.resume ul{margin:2px 0 8px;padding-left:18px}
+.resume .t{font-weight:600}
+.ln{border-radius:4px;padding:1px 3px;margin:0 -3px;transition:background .15s}
+.ln.hl-backed{background:var(--gsoft);box-shadow:0 0 0 1px var(--green)}
+.ln.hl-claimed{background:var(--rsoft);box-shadow:0 0 0 1px var(--red)}
+.hint{font-size:12.5px;color:var(--mute);margin:0;padding:0 22px 14px}
+</style>
+<section class="pane">
+  <h2 id="resTitle">Resume</h2>
+  <div class="resume" id="resume"></div>
+  <p class="hint">Hover or tap a checklist item to highlight the line behind it.</p>
+</section>
+
+<style>
+.check .sec{padding:4px 16px 8px}
+.sh{display:flex;justify-content:space-between;align-items:baseline;margin:12px 0 4px}
+.sh h3{font-size:15px;margin:0}
+.cnt{font-size:12.5px;color:var(--mute);white-space:nowrap}
+.bar{height:4px;background:var(--gsoft2);border-radius:99px;margin-bottom:6px}
+.bar i{display:block;height:100%;background:var(--green);border-radius:99px;transition:width .2s}
+.it{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:9px 6px;border-radius:8px;cursor:default}
+.it:hover,.it.on{background:var(--gsoft2)}
+.box{width:28px;height:28px;border-radius:7px;border:1.5px solid var(--line);background:var(--panel);display:grid;place-items:center;cursor:pointer;color:transparent;font-weight:700;padding:0;position:relative}
+.box::after{content:"";position:absolute;inset:-8px}
+.box[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+.nm2{font-weight:600;display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center}
+.pill{font-size:11.5px;font-weight:600;padding:1px 8px;border-radius:99px;white-space:nowrap}
+.pill.backed{background:var(--gsoft);color:var(--green)}
+.pill.claimed{background:var(--rsoft);color:var(--red)}
+.pill.missing{background:var(--gsoft2);color:var(--mute)}
+.why{font-size:13px;color:var(--mute);margin:2px 0 0}
+.extra{margin:6px 16px 0;padding:10px 12px;border-radius:8px;background:var(--rsoft);font-size:13px}
+.extra b{color:var(--red)}
+.extra.none{background:var(--gsoft2);color:var(--mute)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;padding:14px 16px 16px}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:9px 14px;min-height:44px;font-weight:600;cursor:pointer}
+.btn.pri{background:var(--green);border-color:var(--green);color:#fff}
+.foot{font-size:12.5px;color:var(--mute);margin:0;padding:0 16px 16px}
+</style>
+<section class="pane check">
+  <h2 id="chkTitle">Checklist</h2>
+  <div id="list"></div>
+  <div id="extra"></div>
+  <div class="acts">
+    <button class="btn pri" id="done">Mark as reviewed</button>
+    <button class="btn" id="next">Next applicant →</button>
+  </div>
+  <p class="foot">The tool only points to the proof. You approve each item and make every decision.</p>
+</section>
+</main>
+
+<script>
+{
+const T = {backed:"Backed by evidence", claimed:"Claimed but not shown", missing:"Missing"};
+const SECTIONS = [
+  ["Minimum requirements", [["degree","Degree in CS, Data Science, or related"],["sql","SQL and Python"],["bi","A BI tool (Power BI or Tableau)"],["comm","Written and verbal communication"],["team","Cross-functional teamwork"]]],
+  ["Nice to have", [["intern","Retail, manufacturing, or supply chain internship"],["excel","Excel (pivot tables, lookups)"],["cloud","Azure or AWS"]]],
+  ["Stand-outs", [["used","Work someone else actually used"],["nums","Specific numbers you could check"]]]
+];
+const APPS = {
+  A:{name:"Applicant A", applied:"Applied Nov 3", resume:{
+      edu:"B.S. Data Science, Midwest State University (fictional) · Expected May 2027 · GPA 3.5", sum:"",
+      jobs:[["j1","Data Intern, Hartwell Foods (regional grocery chain, fictional) · Summer 2026",[
+              "Wrote SQL queries to pull weekly sales data for 40 stores",
+              "Built an Excel report showing which products were out of stock most often; my manager used it in weekly store meetings",
+              "Cleaned a messy vendor spreadsheet (about 12,000 rows) in Python so it could be loaded into the database"]],
+            ["j2","Student Worker, University IT Help Desk · 2024 to present",[
+              "Answer about 30 help tickets a week from students and staff",
+              "Wrote 5 how-to guides for common Wi-Fi and password problems"]]],
+      projects:[["p1","Campus Dining Dashboard (class project, team of 3)",[
+              "Used Tableau to show meal swipe trends by hour so dining staff could see their busiest times"]]],
+      skills:"SQL, Python (pandas), Excel, Tableau, Git (basic)"},
+    labels:{
+      degree:["backed","Degree and graduation date listed",["edu"]],
+      sql:["backed","Used both in the Hartwell internship",["j1-0","j1-2"]],
+      bi:["backed","Tableau in the dining dashboard project",["p1-0"]],
+      comm:["backed","Wrote how-to guides; answers help tickets",["j2-1","j2-0"]],
+      team:["missing","Only a class project with a team of 3",["p1"]],
+      intern:["backed","Internship at a grocery chain",["j1"]],
+      excel:["backed","Built an Excel report",["j1-1"]],
+      cloud:["missing","Not mentioned",[]],
+      used:["backed","Manager used the report in weekly meetings",["j1-1"]],
+      nums:["backed","40 stores · ~12,000 rows · ~30 tickets/week · 5 guides",["j1-0","j1-2","j2-0","j2-1"]]},
+    extra:[]},
+  B:{name:"Applicant B", applied:"Applied Nov 4", resume:{
+      edu:"B.S. Data Science, Midwest State University (fictional) · Expected May 2027 · GPA 3.5",
+      sum:"Results-driven Data Science student with a passion for transforming complex data into actionable insights that drive operational excellence. Proven ability to collaborate with cross-functional stakeholders and communicate findings to non-technical audiences.",
+      jobs:[["j1","Data Analytics Intern, Hartwell Foods (fictional) · Summer 2026",[
+              "Leveraged advanced SQL to architect scalable data pipelines, enabling data-driven decision-making across a 40-store retail network",
+              "Spearheaded the development of an inventory analytics solution, driving improved stock availability and operational efficiency",
+              "Engineered robust Python-based ETL workflows to cleanse and transform 12,000+ records, ensuring end-to-end data integrity"]],
+            ["j2","IT Support Specialist, University IT Help Desk · 2024 to present",[
+              "Delivered exceptional technical support to diverse stakeholders, resolving 30+ tickets weekly with a focus on customer satisfaction",
+              "Authored comprehensive knowledge base documentation, streamlining issue resolution across campus"]]],
+      projects:[["p1","Campus Dining Analytics Dashboard",[
+              "Designed and deployed an interactive Tableau dashboard delivering real-time insights into dining utilization patterns, empowering stakeholders to optimize staffing"]]],
+      skills:"SQL, Python (pandas, NumPy), Power BI, Tableau, Excel (pivot tables, VLOOKUP), Azure, AWS, Git, Agile, cross-functional collaboration, stakeholder communication"},
+    labels:{
+      degree:["backed","Degree and graduation date listed",["edu"]],
+      sql:["backed","Used both in the Hartwell internship",["j1-0","j1-2"]],
+      bi:["backed","Tableau in the dining dashboard project (Power BI only in skills)",["p1-0"]],
+      comm:["backed","Wrote documentation; handles support tickets",["j2-1","j2-0"]],
+      team:["claimed","Only in the summary and skills list",["sum","skills"]],
+      intern:["backed","Internship across a 40-store retail network",["j1","j1-0"]],
+      excel:["claimed","Only in the skills list",["skills"]],
+      cloud:["claimed","Azure and AWS are only in the skills list",["skills"]],
+      used:["claimed","“Driving improved stock availability” doesn’t say who used it",["j1-1"]],
+      nums:["backed","40-store network · 12,000+ records · 30+ tickets weekly",["j1-0","j1-2","j2-0"]]},
+    extra:["Power BI","Agile","NumPy"]}
+};
+const ORDER = ["A","B"], TOTAL = 10;
+const state = {A:{ok:new Set(),done:false}, B:{ok:new Set(),done:false}};
+let cur = "A";
+const $ = id => document.getElementById(id);
+
+function status(id){
+  const s = state[id];
+  if(s.done) return `<span class="st rev">Reviewed · ${s.ok.size}/${TOTAL}</span>`;
+  if(s.ok.size) return `<span class="st">In review · ${s.ok.size}/${TOTAL}</span>`;
+  return `<span class="st">Not started</span>`;
+}
+function renderApps(){
+  $("apps").innerHTML = ORDER.map(id => {
+    const a = APPS[id];
+    return `<button class="app" data-id="${id}" aria-current="${id===cur}"><span class="av">${id}</span>` +
+      `<span><span class="n">${a.name}</span><br><span class="s">${a.applied}</span><br>${status(id)}</span></button>`;
+  }).join("");
+}
+function li(id, text){ return `<li><span class="ln" data-ln="${id}">${text}</span></li>`; }
+function renderResume(){
+  const a = APPS[cur], r = a.resume;
+  $("resTitle").textContent = `Resume · ${a.name}`;
+  let h = `<p class="nm">${a.name}</p><span class="ln" data-ln="edu">${r.edu}</span>`;
+  if(r.sum) h += `<h3>Summary</h3><span class="ln" data-ln="sum">${r.sum}</span>`;
+  h += `<h3>Experience</h3>` + r.jobs.map(([id,t,bs]) => `<div class="t"><span class="ln" data-ln="${id}">${t}</span></div><ul>${bs.map((b,i)=>li(`${id}-${i}`,b)).join("")}</ul>`).join("");
+  h += `<h3>Projects</h3>` + r.projects.map(([id,t,bs]) => `<div class="t"><span class="ln" data-ln="${id}">${t}</span></div><ul>${bs.map((b,i)=>li(`${id}-${i}`,b)).join("")}</ul>`).join("");
+  h += `<h3>Skills</h3><span class="ln" data-ln="skills">${r.skills}</span>`;
+  $("resume").innerHTML = h;
+}
+function renderList(){
+  const a = APPS[cur], ok = state[cur].ok;
+  $("chkTitle").textContent = `Checklist · ${a.name}`;
+  $("list").innerHTML = SECTIONS.map(([title, items]) => {
+    const n = items.filter(([k]) => ok.has(k)).length;
+    return `<div class="sec"><div class="sh"><h3>${title}</h3><span class="cnt">${n} of ${items.length} approved</span></div>` +
+      `<div class="bar"><i style="width:${n/items.length*100}%"></i></div>` +
+      items.map(([k,name]) => {
+        const [st, why] = a.labels[k], on = ok.has(k);
+        return `<div class="it" data-k="${k}"><button class="box" data-k="${k}" aria-pressed="${on}" aria-label="Approve: ${name}">✓</button>` +
+          `<div><div class="nm2">${name}<span class="pill ${st}">${T[st]}</span></div><p class="why">${why}</p></div></div>`;
+      }).join("") + `</div>`;
+  }).join("");
+  $("extra").innerHTML = a.extra.length
+    ? `<div class="extra"><b>Listed with nothing behind it:</b> ${a.extra.join(", ")}</div>`
+    : `<div class="extra none">Nothing listed without proof.</div>`;
+  $("done").textContent = state[cur].done ? "Reviewed ✓" : "Mark as reviewed";
+}
+function highlight(k){
+  document.querySelectorAll(".ln").forEach(e => e.classList.remove("hl-backed","hl-claimed"));
+  document.querySelectorAll(".it").forEach(e => e.classList.toggle("on", e.dataset.k===k));
+  if(!k) return;
+  const [st,,lines] = APPS[cur].labels[k];
+  const cls = st==="backed" ? "hl-backed" : "hl-claimed";
+  let first = null;
+  lines.forEach(id => { const e = document.querySelector(`.ln[data-ln="${id}"]`); if(e){ e.classList.add(cls); first = first||e; } });
+  return first;
+}
+function render(){ renderApps(); renderResume(); renderList(); }
+
+$("apps").addEventListener("click", e => { const b = e.target.closest(".app"); if(!b) return; cur = b.dataset.id; render(); });
+$("list").addEventListener("click", e => {
+  const box = e.target.closest(".box");
+  if(box){ const ok = state[cur].ok, k = box.dataset.k; ok.has(k) ? ok.delete(k) : ok.add(k); state[cur].done=false; renderApps(); renderList(); highlight(k); return; }
+  const it = e.target.closest(".it"); if(it){ const f = highlight(it.dataset.k); if(f && window.innerWidth<1050) f.scrollIntoView({block:"center",behavior:"smooth"}); }
+});
+$("list").addEventListener("mouseover", e => { const it = e.target.closest(".it"); if(it) highlight(it.dataset.k); });
+$("list").addEventListener("mouseleave", () => highlight(null));
+$("done").addEventListener("click", () => { state[cur].done = !state[cur].done; renderApps(); renderList(); });
+$("next").addEventListener("click", () => { cur = ORDER[(ORDER.indexOf(cur)+1)%ORDER.length]; render(); });
+render();
+}
+</script>
+</body>
+</html>
