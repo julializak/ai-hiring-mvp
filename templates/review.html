@@ -10,9 +10,9 @@
 /* VOICE: calm, practical recruiting software
    IDEA: an applicant tracker's review screen, minus the match score
    PICTURE: the three working panes: who, their resume, the checklist
-   COLOUR and TYPE: pale grey ground, white panels, Notre Dame blue for approved/backed, red for only-claimed; Inter (Georgia on the resume)
+   COLOUR and TYPE: pale grey ground, white panels, Notre Dame blue for approved, green for backed, red for only-claimed; Inter (Georgia on the resume)
    LAYOUT: top bar with the job, then list | resume | checklist; stacks on narrow screens */
-:root{color-scheme:light dark;--bg:light-dark(#f3f4f2,#121413);--panel:light-dark(#fff,#1b1e1c);--ink:light-dark(#16201b,#e8ece9);--mute:light-dark(#6a736e,#98a29c);--line:light-dark(#e3e6e3,#2b302d);--blue:light-dark(#0C2340,#8DB4E2);--bsoft:light-dark(#E6EBF2,#1B2A40);--onblue:light-dark(#fff,#0C2340);--red:light-dark(#b42318,#ff7b6e);--rsoft:light-dark(#fdecea,#3a1f1c);--grey:light-dark(#f1f2f1,#242826)}
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f2,#121413);--panel:light-dark(#fff,#1b1e1c);--ink:light-dark(#16201b,#e8ece9);--mute:light-dark(#6a736e,#98a29c);--line:light-dark(#e3e6e3,#2b302d);--blue:light-dark(#0C2340,#8DB4E2);--bsoft:light-dark(#E6EBF2,#1B2A40);--onblue:light-dark(#fff,#0C2340);--green:light-dark(#1d6b4f,#5cc79b);--gsoft:light-dark(#e6f2ec,#1c3329);--red:light-dark(#b42318,#ff7b6e);--rsoft:light-dark(#fdecea,#3a1f1c);--grey:light-dark(#f1f2f1,#242826)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -81,7 +81,7 @@ button{font:inherit;color:inherit}
 .page ul{margin:.15em 0 .5em;padding-left:1.3em}
 .page li{margin:.1em 0}
 .ln{border-radius:3px;padding:1px 3px;margin:0 -3px;transition:background .15s}
-.ln.hl-backed{background:#E6EBF2;box-shadow:0 0 0 1px #0C2340}
+.ln.hl-backed{background:#e6f2ec;box-shadow:0 0 0 1px #1d6b4f}
 .ln.hl-claimed{background:#fdecea;box-shadow:0 0 0 1px #b42318}
 .hint{font-size:12.5px;color:var(--mute);margin:0;padding:10px 16px 14px;border-top:1px solid var(--line)}
 </style>
@@ -106,7 +106,7 @@ button{font:inherit;color:inherit}
 .box[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--onblue)}
 .nm2{font-weight:600;display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center}
 .pill{font-size:11.5px;font-weight:600;padding:1px 8px;border-radius:99px;white-space:nowrap}
-.pill.backed{background:var(--bsoft);color:var(--blue)}
+.pill.backed{background:var(--gsoft);color:var(--green)}
 .pill.claimed{background:var(--rsoft);color:var(--red)}
 .pill.missing{background:var(--grey);color:var(--mute)}
 .why{font-size:13px;color:var(--mute);margin:2px 0 0}
