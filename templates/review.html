@@ -84,6 +84,8 @@ body[data-mode=recruiter] .apl, body[data-mode=applicant] .rec{display:none}
 .tip li.proof{font-weight:600}
 .pill.add{background:var(--goldsoft);color:var(--goldink)}
 .pill.notyet{background:var(--grey);color:var(--mute)}
+.tipextra{margin:10px 16px 0;padding:10px 12px;border-radius:8px;background:var(--goldsoft);font-size:13.5px}
+.tipextra b{color:var(--goldink)}
 </style>
 <aside class="pane apl">
   <h2>My applications</h2>
@@ -264,6 +266,7 @@ function renderApplicant(){
     return `<div class="tip"><div class="nm2">${name}<span class="pill ${st==="claimed" ? "add" : "notyet"}">${APL_T[st]}</span></div>` +
       `<ul>${tips.map((t, i) => `<li${st==="claimed" && i===0 ? ' class="proof"' : ""}>${t}</li>`).join("")}</ul></div>`;
   }).join("") : `<p class="foot" style="padding-top:12px">Every checklist item is backed by your resume.</p>`;
+  if(a.extra.length) $("tips").innerHTML += `<div class="tipextra"><b>Listed with nothing behind it:</b> ${a.extra.join(", ")}. Add a job or project line that shows each one, or take it off your resume.</div>`;
 }
 function setMode(m){
   mode = m;
